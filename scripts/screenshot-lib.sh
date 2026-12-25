@@ -110,10 +110,11 @@ expect_on_screen() {
   fi
   local xml=""
   for _ in 1 2 3; do
-    if adb shell uiautomator dump /sdcard/window.xml > /dev/null 2>&1; then
-      xml="$(adb exec-out cat /sdcard/window.xml)"
-      break
-    fi
+    # A screen that never stops moving can't be dumped, and the command then leaves the file of an earlier screen.
+    adb shell rm -f /sdcard/window.xml
+    adb shell uiautomator dump /sdcard/window.xml > /dev/null 2>&1 || true
+    xml="$(adb shell "cat /sdcard/window.xml 2> /dev/null" || true)"
+    [ -z "$xml" ] || break
     sleep 2
   done
   if [ -z "$xml" ]; then
